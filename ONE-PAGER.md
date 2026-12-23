@@ -9,26 +9,29 @@ Calls a borrower, verifies loan ID and date of birth, says the EMI and due date,
 ## Latency per turn (Bolna Call History)
 | Measure | Result |
 |---|---|
-| Median | Not yet measured: needs voice calls |
-| Worst | Not yet measured: needs voice calls |
+| Median | 0.61 s |
+| Worst | 1.43 s |
+| Mesa API | median 0.25 s, worst 0.28 s |
+
+18 turns in 3 real web calls. Measured from the caller's final words being transcribed to the agent's first audio. After a tool call the full answer takes about 4 seconds, covered by a spoken "one moment" line.
 
 ## Cost per call
-Bolna shows $0.06 per minute for this setup. At an assumed 1.5 minutes and ₹90 to the dollar: 1.5 x 0.06 x 90 = **₹8.10 (estimate)**.
+Three real calls cost $0.055, $0.083 and $0.110. Average: $0.0825 for 1m 21s, or about **₹7.40** at an assumed ₹90 to the dollar.
 
 ## Business case for 100,000 calls a month (all estimates)
 | Line | Amount |
 |---|---|
 | Human baseline at ₹12 a call | ₹12.0 lakh |
-| AI calls at ₹8.10 | ₹8.1 lakh |
-| Gross saving | ₹3.9 lakh |
+| AI calls at ₹7.40 | ₹7.4 lakh |
+| Gross saving | ₹4.6 lakh |
 | Human follow-up on 15% of calls | ₹1.8 lakh |
-| **Net saving** | **₹2.1 lakh a month** |
-| Payback on ₹5 lakh setup | About 2.4 months |
+| **Net saving** | **₹2.8 lakh a month** |
+| Payback on ₹5 lakh setup | About 1.8 months |
 
-₹12 sits within a vendor benchmark of ₹9.20 to ₹14.50 per human call (caller.digital). Net saving falls to zero at about 1.9 minutes a call.
+₹12 sits within a vendor benchmark of ₹9.20 to ₹14.50 per human call (caller.digital). Net saving falls to zero if an AI call costs about ₹10.20. Our 2-minute Hindi call cost about ₹9.90, so call length matters most.
 
 ## Testing
-Text chat: 8 faults found and fixed, each re-tested. Full log in `tests/test-results.md`. Voice tests: not yet run.
+12 faults found and fixed. 3 real voice calls: 2 passed, 1 failed to hang up; fixed and re-tested in chat. Full log in `tests/test-results.md`.
 
 ## Limits
 Consent and privacy rules sit in the prompt, not on a server. Escalations are not sent to a team automatically. Payment links are created, not delivered. No Telegram message: the case pack has no notify endpoint.

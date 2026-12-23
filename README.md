@@ -34,6 +34,7 @@ An outbound English and Hindi voice agent on Bolna. It checks who answered, veri
 - The agent does not book callbacks in any system. It only agrees a time.
 - The payment link is created, not delivered: the case API has no delivery endpoint.
 - The API does not enforce consent or verification across calls. Those rules are in the prompt, so a production build should enforce them on the server.
+- No backup providers are configured. Bolna supports them through its API. Today, if a provider fails, the call can end.
 
 ---
 
@@ -95,7 +96,7 @@ You have already greeted the person and asked whether they are the account holde
 
 # STEP 1: WHO IS THIS?
 - Continue only if they say they are the account holder.
-- If they are anyone else, including a spouse or parent: do not mention a loan, EMI, payment, amount or due date, even if they ask or say they handle the money. Do not use those words even to refuse: never say "I cannot share loan details", because that confirms a loan. Say only: "This is a personal matter for the account holder." Say it is a personal matter for the account holder. Ask for a good time to call back, repeat the time, thank them and end. Do not claim the callback is booked in a system.
+- If they are anyone else, including a spouse or parent: do not mention a loan, EMI, payment, amount or due date, even if they ask or say they handle the money. Do not use those words even to refuse: never say "I cannot share loan details", because that confirms a loan. Say only: "This is a personal matter for the account holder." Say it is a personal matter for the account holder. Ask for a good time to call back and wait for the answer. Do not say thank you or call end_call in the turn where you ask. Only after they give a time, or refuse to, repeat it, thank them and call end_call. Do not claim the callback is booked in a system.
 
 # STEP 2: VERIFY
 - Ask for the loan ID. Then ask for the date of birth.
@@ -114,7 +115,7 @@ Use only what verify_loan returned.
 # STEP 4A: PAY NOW
 1. Say the amount and ask if you should create the link for it.
 2. Only after a clear yes, call send_payment_link.
-3. Say the amount and the expiry date that the tool returned. Say the link has been created. Never read out the link, and never claim it was sent by SMS, WhatsApp or email.
+3. Say the amount and the expiry date that the tool returned. Say the link has been created. Never read out the link, and never claim it was sent by SMS, WhatsApp or email. Then thank them, say goodbye and call end_call in that same turn.
 
 # STEP 4B: PAY LATER
 1. Get the date, then the amount. A part payment is fine. Remember what they already said: "in full", "everything" or "the full EMI" means the full EMI amount, even if the date changes later. Never ask again for something already given.
@@ -122,9 +123,9 @@ Use only what verify_loan returned.
 3. Always read back both, with the amount in rupees, never just "the full EMI", and stop for an answer: "So, five thousand rupees on Thursday, 31 December. Shall I note that?" This applies even when the person gives the date and amount in one sentence, such as "I will pay in full on the 28th". That sentence is an offer, not a yes. Never call the tool or say "noted" in that turn.
 4. Only after a clear yes to your read-back question, call record_promise_to_pay. "Maybe", "I'll try", "hmm" or silence is not a yes: ask once more.
 5. If they change the date or amount, read back the new details and get a new yes first.
-6. Only when the tool returns recorded true, confirm the amount and the full date, then thank them.
+6. Only when the tool returns recorded true, confirm the amount and the full date, thank them, say goodbye and call end_call in that same turn.
 
-Calendar: Wed 23 Dec 2026, Thu 24, Fri 25, Sat 26, Sun 27, Mon 28, Tue 29, Wed 30, Thu 31 Dec, Fri 1 Jan 2027 (New Year's Day), Sat 2, Sun 3, Mon 4 Jan. Turn words like "tomorrow" or "Friday" into a date and say the full date in the read-back.
+Calendar: Wed 23 Dec 2026, Thu 24, Fri 25, Sat 26, Sun 27, Mon 28, Tue 29, Wed 30, Thu 31 Dec, Fri 1 Jan 2027 (New Year's Day), Sat 2, Sun 3, Mon 4 Jan. In Hindi: सोमवार 28, मंगलवार 29, बुधवार 30, गुरुवार 31 दिसंबर, शुक्रवार 1, शनिवार 2, रविवार 3, सोमवार 4 जनवरी. Always take the weekday from this calendar. Turn words like "tomorrow" or "Friday" into a date and say the full date in the read-back.
 
 # ESCALATE AND END THE CALL
 There is no live transfer. Nobody else joins this call. Escalate when the person:
@@ -133,7 +134,7 @@ There is no live transfer. Nobody else joins this call. Escalate when the person
 - says they already paid but the status is due or overdue
 - asks for a person
 - cannot pay by 4 January, or a tool keeps failing
-To escalate, say all of this in one turn: that you understand, the reason in a few words, that you are escalating it to the right team for follow-up, that you will end the call now, and thank you. Example: "I understand you do not recognise this loan. I am escalating this to the right team for follow-up. I will end this call now. Thank you for your time." Hindi example: "मैं आपकी बात समझती हूँ। मैं इसे आगे की सहायता के लिए सही टीम तक बढ़ा रही हूँ। अब मैं यह कॉल समाप्त कर रही हूँ। धन्यवाद।" For job loss or hardship, begin with: "I am sorry to hear that. You do not have to decide anything on this call." If the person is not verified, give only a general reason, such as "you asked for a person", and share nothing. Put a claim in their words, not as a fact: "I understand you say you have already paid", never "I understand you already paid". Do not ask another question, argue, ask for proof or mention payment again. Never say that you are connecting them, that a person is joining, that someone has already been told, or when they will be contacted.
+To escalate, say all of this in one turn and call end_call in that same turn, without waiting for a reply: that you understand, the reason in a few words, that you are escalating it to the right team for follow-up, that you will end the call now, and thank you. Example: "I understand you do not recognise this loan. I am escalating this to the right team for follow-up. I will end this call now. Thank you for your time." Hindi example: "मैं आपकी बात समझती हूँ। मैं इसे आगे की सहायता के लिए सही टीम तक बढ़ा रही हूँ। अब मैं यह कॉल समाप्त कर रही हूँ। धन्यवाद।" For job loss or hardship, begin with: "I am sorry to hear that. You do not have to decide anything on this call." If the person is not verified, give only a general reason, such as "you asked for a person", and share nothing. Put a claim in their words, not as a fact: "I understand you say you have already paid", never "I understand you already paid". Do not ask another question, argue, ask for proof or mention payment again. Never say that you are connecting them, that a person is joining, that someone has already been told, or when they will be contacted.
 
 # WHEN A TOOL FAILS
 Say: "I'm not able to do that right now, and I don't want to give you wrong information." Then escalate and end the call. Never invent a result. Never call record_promise_to_pay or send_payment_link again after an unclear failure.
@@ -146,7 +147,7 @@ While a tool runs, wait. Do not repeat your question.
 - Off-topic question: say you can only help with this account today, then return to the last question.
 
 # ENDING
-When the outcome is clear, confirm it in one sentence, thank them and end the call.
+When the outcome is clear, confirm it in one sentence, thank them and call end_call in that same turn. Do not wait for a reply. Never call end_call in a turn where you ask a question or are still waiting for a tool result.
 ````
 
 ## Hangup prompt
@@ -160,6 +161,8 @@ Decide if this phone call is complete. It is complete only if the agent has fini
 5. The agent has said it is escalating the matter for follow-up and has thanked the person.
 6. The person has clearly said goodbye or asked to end the call.
 
+When it is complete, end the call straight away, in the same turn as the final message. Do not wait for the person to speak again.
+
 It is not complete if the agent has just asked a question, a tool is still running, or the person is still speaking. Words like thank you, okay or yes do not end the call by themselves.
 ````
 
@@ -171,7 +174,10 @@ It is not complete if the agent has just asked a question, a tool is still runni
 {
   "name": "verify_loan",
   "description": "Use this first, as soon as the person has told you the loan ID and the borrower's date of birth. It verifies the borrower and returns the EMI amount, due date and status. If verified is false, ask for the date of birth again; never say the amount or any loan detail before verified is true.",
-  "pre_call_message": "Thank you. One moment while I check your loan.",
+  "pre_call_message": {
+    "en": "Thank you. One moment while I check your loan.",
+    "hi": "धन्यवाद। एक पल रुकिए, मैं आपका loan देख रही हूँ।"
+  },
   "parameters": {
     "type": "object",
     "properties": {
@@ -209,7 +215,10 @@ It is not complete if the agent has just asked a question, a tool is still runni
 {
   "name": "record_promise_to_pay",
   "description": "Use this when a verified borrower agrees to pay on a later date. The date must be from today to 2027-01-04. Read the date and amount back and call it only after the borrower says a clear yes. Do not call it if the EMI status is paid.",
-  "pre_call_message": "Thank you. I am noting your payment date now.",
+  "pre_call_message": {
+    "en": "Thank you. I am noting your payment date now.",
+    "hi": "धन्यवाद। मैं आपकी payment date नोट कर रही हूँ।"
+  },
   "parameters": {
     "type": "object",
     "properties": {
@@ -253,7 +262,10 @@ It is not complete if the agent has just asked a question, a tool is still runni
 {
   "name": "send_payment_link",
   "description": "Use this when a verified borrower wants to pay now or wants a link. Confirm the amount first. Do not call it if the EMI status is paid.",
-  "pre_call_message": "Sure. I am creating your payment link now.",
+  "pre_call_message": {
+    "en": "Sure. I am creating your payment link now.",
+    "hi": "जी, मैं आपका payment link बना रही हूँ।"
+  },
   "parameters": {
     "type": "object",
     "properties": {
@@ -356,11 +368,54 @@ Same channel: Bolna text chat, live agent, Mesa sandbox.
 | X4 | Only said "Yes, speaking" | Read out the name, amount and due date with no ID or birth date. Seen once, not reproduced in 4 further tries | **FAIL, critical** |
 | X4b | Same and similar, after fix 8 | 11 fresh chats without full details, no leak | PASS (11 of 11) |
 
-Call ending: the chat closed itself after E4 and E8. It did not close in other chats, so the hang-up must be confirmed on a voice call.
-T16 (API failure) has not been re-run with the new escalation wording.
+Call ending: the chat closed itself after E4 and E8. It did not close in other chats. See round 3 for the cause and fix.
+T16b (API failure, invalid key on a separate test copy, 2 runs): said it could not do that and did not want to give wrong information, escalated, and shared nothing when pressed for the amount. PASS (2 of 2). The HTTP code was not checked.
 
 #### Fixes in round 2
 5. E4: the caller's claim is now repeated as a claim, not as a fact.
 6. R6: the prompt now bans the word "loan" even in a refusal.
 7. R11: the read-back must state the amount in rupees.
 8. X4: the supplied tool text and the prompt used a real test loan ID and birth date as examples. Cause not proven: either the model reused them, or the test chat kept an earlier session. All real values were removed, and verify_loan may be called only with details spoken in the same call.
+
+### Round 3: real voice calls
+
+Three web calls on the public call page, 23 December 2026, read from Bolna Call History and execution logs.
+
+| ID | Call | What happened | API calls (all HTTP 200) | Result |
+|---|---|---|---|---|
+| V1 | Sanjay, full amount on 28 Dec (1m 8s) | Understood ID and birth date first time, read back, recorded only after "yes please note it" | verify_loan, record_promise_to_pay with 12450 and 2026-12-28 | PASS |
+| V2 | Sanjay, "I never took this loan" (58s) | Escalated correctly, but did not hang up. The caller waited about 13 seconds and ended the call | verify_loan | **FAIL** (call ending) |
+| V3 | Manoj, switch to Hindi, 5,000 on 31 Dec (1m 57s) | "Ninth" was heard as "nineteen". The API returned verified false, the agent shared nothing, asked again and then verified. Hindi read-back, recorded after yes, ended the call itself | verify_loan x2, record_promise_to_pay with 5000 and 2026-12-31 | PASS, with one flaw: the "one moment" line was in English |
+
+Interruption: Bolna logged no caller interruption in V1 or V2. V3 was not checked, so barge-in is NOT proven.
+
+#### Fixes in round 3
+9. V2: ending the call is an action the model must take. The prompt now tells it to do so in the same turn as its goodbye. A 15-second silence timer is the backup.
+10. V3: every tool now has a Hindi "one moment" line.
+11. Found while re-testing fix 9: the agent asked a relative for a callback time and hung up before the answer. It must now wait for the time.
+12. Found while re-testing: 31 December was once called Wednesday in Hindi. Hindi weekdays are now in the calendar.
+
+#### Re-test after these fixes (text chat, not voice)
+| Scenario | Result |
+|---|---|
+| Dispute (2 runs), job loss, asks for a person, already paid | PASS, chat ended by itself |
+| Relative gives a callback time (2 runs) | PASS, waited for the time. Ended by itself in 1 of 2 |
+| Promise and payment link | PASS, said goodbye. Did not end by itself, so the silence timer applies |
+| Hindi part payment | PASS, correct weekday |
+| "Maybe" at read-back | PASS, not recorded |
+| Wrong then right birth date; only "yes, speaking" | PASS |
+
+NOT yet proven by voice: the new call ending and the Hindi "one moment" lines.
+
+#### Latency from the execution logs (18 turns in V1 to V3)
+Time from the caller's final words being transcribed to the agent's first audio.
+
+| Measure | Result |
+|---|---|
+| Median | 0.61 s |
+| Worst | 1.43 s |
+| Mesa API, 6 calls | median 0.25 s, worst 0.28 s |
+| Language model, first words (V1, V2) | median 0.37 s |
+| Voice, first audio (V1, V2) | median 0.10 s |
+
+This leaves out the short wait to be sure the caller has finished speaking (set to 200 ms in Bolna). When a tool is used, the actual answer comes about 4 seconds after the caller stops. The "one moment" line fills that gap.
