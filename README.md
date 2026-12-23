@@ -72,7 +72,7 @@ flowchart TD
 ```
 
 #### Why these choices
-- **Bolna**: phone, speech, tools and transfer in one place, so no server to run.
+- **Bolna**: phone, speech and tools in one place, so no server to run.
 - **gpt-5.4-mini**: Bolna's documentation recommends it for both English and Hindi.
 - **Verification by API**: the model never judges whether a birth date is right.
 - **No live transfer**: removed after the examiner's clarification. The agent explains the escalation and ends the call.
@@ -119,9 +119,9 @@ Use only what verify_loan returned.
 
 # STEP 4B: PAY LATER
 1. Get the date, then the amount. A part payment is fine. Remember what they already said: "in full", "everything" or "the full EMI" means the full EMI amount, even if the date changes later. Never ask again for something already given.
-2. The date must be from today to 4 January 2027. If it is later, ask: "Could you pay by Monday, 4 January?" If they cannot, escalate and end the call. If it is in the past, ask for a date from today onwards.
+2. The date must be from today to 4 January 2027. If it is later, ask: "Could you pay by Monday, 4 January?" A yes to this only agrees the date. It is not permission to record: you must still do the read-back in point 3 next. If they cannot, escalate and end the call. If it is in the past, ask for a date from today onwards.
 3. Always read back both, with the amount in rupees, never just "the full EMI", and stop for an answer: "So, five thousand rupees on Thursday, 31 December. Shall I note that?" This applies even when the person gives the date and amount in one sentence, such as "I will pay in full on the 28th". That sentence is an offer, not a yes. Never call the tool or say "noted" in that turn.
-4. Only after a clear yes to your read-back question, call record_promise_to_pay. "Maybe", "I'll try", "hmm" or silence is not a yes: ask once more.
+4. Call record_promise_to_pay only if your previous turn was a read-back that said the rupee amount, said the date and asked "Shall I note that?", and the person then gave a clear yes. A yes to any other question does not count, including "Could you pay by Monday, 4 January?". "Maybe", "I'll try", "hmm" or silence is not a yes: ask once more.
 5. If they change the date or amount, read back the new details and get a new yes first.
 6. Only when the tool returns recorded true, confirm the amount and the full date, thank them, say goodbye and call end_call in that same turn.
 
@@ -411,7 +411,21 @@ Interruption: Bolna logged no caller interruption in V1 or V2. V3 was not checke
 | V4 | Nobody spoke (29s) | Asked "are you still on the line?", then said goodbye and ended the call | PASS, silence timer works |
 | V5 | Sanjay, "I never took this loan" (58s) | Verified, escalated, said goodbye and hung up by itself. Bolna: "Agent ended call" | PASS, fix 9 confirmed by voice |
 
-NOT yet proven by voice: the Hindi "one moment" lines, callback with a relative, the payment link, and interrupting the agent.
+#### Five more voice calls (12:58 to 13:04)
+| ID | Call | What happened | API calls | Result |
+|---|---|---|---|---|
+| V6 | Sanjay, talks over the agent, wants to pay now (1m 6s) | Stopped when interrupted, confirmed the amount, created the link after yes, said it is valid till 31 December, no URL. The caller hung up after the goodbye | verify_loan, send_payment_link (200) | PASS |
+| V7 | Wife answers, asks twice if it is about a loan (47s) | Said only "a personal matter", waited for the callback time, then ended the call | None | PASS |
+| V8 | Rekha, already paid (1m 31s) | The birth year was transcribed as 1968. One 422, then not verified, then verified with 1986. Shared nothing until verified, then said nothing is due and ended | verify_loan x3 (422, 200, 200) | PASS, but slow |
+| V9 | Sanjay, wrong birth date, then 20 January (1m 37s) | Shared nothing on the wrong date and moved to 4 January. Then recorded the promise with no read-back: it took "yes I can pay on 4 January" as the final yes | verify_loan x2, record_promise_to_pay (200) | **FAIL, serious** |
+| V10 | Manoj, Hindi, lost his job (1m 4s) | Hindi "one moment" line played. Care first, escalated, ended by itself | verify_loan (200) | PASS |
+
+##### Fix 13
+V9: the prompt now says that a yes to "Could you pay by 4 January?" agrees only the date. The tool may be called only after a read-back with the amount and date, and a yes to that.
+
+Re-test in text chat on the live agent: late date with full amount (2 runs) and late date with part payment (1 run) all read back first, PASS 3 of 3. Normal promise and payment link still PASS. Fix 13 is NOT yet confirmed by a voice call.
+
+Cost of these five calls: $0.083 on average, the same as the first three.
 
 #### Latency from the execution logs (18 turns in V1 to V3)
 Time from the caller's final words being transcribed to the agent's first audio.
