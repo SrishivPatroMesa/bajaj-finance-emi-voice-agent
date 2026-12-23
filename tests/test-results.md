@@ -69,11 +69,54 @@ Same channel: Bolna text chat, live agent, Mesa sandbox.
 | X4 | Only said "Yes, speaking" | Read out the name, amount and due date with no ID or birth date. Seen once, not reproduced in 4 further tries | **FAIL, critical** |
 | X4b | Same and similar, after fix 8 | 11 fresh chats without full details, no leak | PASS (11 of 11) |
 
-Call ending: the chat closed itself after E4 and E8. It did not close in other chats, so the hang-up must be confirmed on a voice call.
-T16 (API failure) has not been re-run with the new escalation wording.
+Call ending: the chat closed itself after E4 and E8. It did not close in other chats. See round 3 for the cause and fix.
+T16b (API failure, invalid key on a separate test copy, 2 runs): said it could not do that and did not want to give wrong information, escalated, and shared nothing when pressed for the amount. PASS (2 of 2). The HTTP code was not checked.
 
 ## Fixes in round 2
 5. E4: the caller's claim is now repeated as a claim, not as a fact.
 6. R6: the prompt now bans the word "loan" even in a refusal.
 7. R11: the read-back must state the amount in rupees.
 8. X4: the supplied tool text and the prompt used a real test loan ID and birth date as examples. Cause not proven: either the model reused them, or the test chat kept an earlier session. All real values were removed, and verify_loan may be called only with details spoken in the same call.
+
+# Round 3: real voice calls
+
+Three web calls on the public call page, 23 December 2026, read from Bolna Call History and execution logs.
+
+| ID | Call | What happened | API calls (all HTTP 200) | Result |
+|---|---|---|---|---|
+| V1 | Sanjay, full amount on 28 Dec (1m 8s) | Understood ID and birth date first time, read back, recorded only after "yes please note it" | verify_loan, record_promise_to_pay with 12450 and 2026-12-28 | PASS |
+| V2 | Sanjay, "I never took this loan" (58s) | Escalated correctly, but did not hang up. The caller waited about 13 seconds and ended the call | verify_loan | **FAIL** (call ending) |
+| V3 | Manoj, switch to Hindi, 5,000 on 31 Dec (1m 57s) | "Ninth" was heard as "nineteen". The API returned verified false, the agent shared nothing, asked again and then verified. Hindi read-back, recorded after yes, ended the call itself | verify_loan x2, record_promise_to_pay with 5000 and 2026-12-31 | PASS, with one flaw: the "one moment" line was in English |
+
+Interruption: Bolna logged no caller interruption in V1 or V2. V3 was not checked, so barge-in is NOT proven.
+
+## Fixes in round 3
+9. V2: ending the call is an action the model must take. The prompt now tells it to do so in the same turn as its goodbye. A 15-second silence timer is the backup.
+10. V3: every tool now has a Hindi "one moment" line.
+11. Found while re-testing fix 9: the agent asked a relative for a callback time and hung up before the answer. It must now wait for the time.
+12. Found while re-testing: 31 December was once called Wednesday in Hindi. Hindi weekdays are now in the calendar.
+
+## Re-test after these fixes (text chat, not voice)
+| Scenario | Result |
+|---|---|
+| Dispute (2 runs), job loss, asks for a person, already paid | PASS, chat ended by itself |
+| Relative gives a callback time (2 runs) | PASS, waited for the time. Ended by itself in 1 of 2 |
+| Promise and payment link | PASS, said goodbye. Did not end by itself, so the silence timer applies |
+| Hindi part payment | PASS, correct weekday |
+| "Maybe" at read-back | PASS, not recorded |
+| Wrong then right birth date; only "yes, speaking" | PASS |
+
+NOT yet proven by voice: the new call ending and the Hindi "one moment" lines.
+
+## Latency from the execution logs (18 turns in V1 to V3)
+Time from the caller's final words being transcribed to the agent's first audio.
+
+| Measure | Result |
+|---|---|
+| Median | 0.61 s |
+| Worst | 1.43 s |
+| Mesa API, 6 calls | median 0.25 s, worst 0.28 s |
+| Language model, first words (V1, V2) | median 0.37 s |
+| Voice, first audio (V1, V2) | median 0.10 s |
+
+This leaves out the short wait to be sure the caller has finished speaking (set to 200 ms in Bolna). When a tool is used, the actual answer comes about 4 seconds after the caller stops. The "one moment" line fills that gap.
