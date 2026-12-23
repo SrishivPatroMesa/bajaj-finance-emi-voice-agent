@@ -3,34 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EMI reminder voice agent: student demo</title>
+<title>Bajaj Finance EMI Reminder Voice Agent | Srishiv Patro</title>
+<meta name="description" content="Talk to Asha, an AI voice agent for EMI reminders in English and Hindi. A student project by Srishiv Patro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#F7F5F0;color:#334155;font:18px/1.55 system-ui,Arial,sans-serif}
-main{max-width:680px;margin:0 auto;padding:48px 20px 140px}
-h1{color:#14213D;font-size:32px;line-height:1.2;margin:0 0 12px}
-h2{color:#14213D;font-size:21px;margin:32px 0 8px}
-table{width:100%;border-collapse:collapse;font-size:16px}
-td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #DDD6C8}
-.note{background:#FCE9DC;color:#5A2207;padding:14px 18px;border-radius:10px;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;background:#F7F5F0;color:#334155;font:17px/1.6 Inter,system-ui,Arial,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,Arial,sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{background:#14213D;color:#fff;padding:28px 0 64px}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;color:#C9D2E3}
+.top strong{color:#fff;font-weight:600}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center;margin-top:56px}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em;text-wrap:balance}
+.hero p{font-size:18px;color:#C9D2E3;margin:18px 0 0;max-width:46ch}
+.call{background:#1F2E50;border:1px solid #3A4A70;border-radius:16px;padding:28px}
+.call h2{font-size:22px;margin-bottom:6px}
+.call p{font-size:15px;margin:0 0 18px}
+bolna-widget{display:block;min-height:76px}
+main{padding:56px 0 48px}
+main h2{color:#14213D;font-size:27px}
+.lead{margin:8px 0 24px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid #E2DCCF;border-radius:14px;padding:22px}
+.card h3{color:#14213D;font-size:21px}
+.card .state{font-size:15px;margin:4px 0 16px}
+dl{margin:0;font-size:15px}
+dt{color:#5B677A}
+dd{margin:0 0 10px;color:#14213D;font-weight:600;font-size:17px}
+.say{margin:0;padding-top:14px;border-top:1px solid #E2DCCF;font-size:15px}
+.say b{color:#A83C0C;font-weight:600}
+footer{border-top:1px solid #DDD6C8;padding:22px 0 40px;font-size:14px;color:#5B677A}
+footer a{color:#A83C0C}
+@media(max-width:800px){.hero{grid-template-columns:1fr;gap:32px;margin-top:40px}.grid{grid-template-columns:1fr}header{padding-bottom:44px}main{padding-top:40px}}
 </style>
 </head>
 <body>
-<main>
-<h1>EMI reminder voice agent</h1>
-<p class="note">Student case study for Mesa School. The borrowers and the loan system are mock data. Not affiliated with or endorsed by Bajaj Finance. Please do not give real personal details.</p>
-<h2>Make a call</h2>
-<p>Press the call button at the corner of this page and allow your microphone. The agent speaks first. English and Hindi both work.</p>
-<h2>Test borrowers</h2>
-<table>
-<tr><th>Borrower</th><th>Loan ID</th><th>Date of birth</th></tr>
-<tr><td>Sanjay, due</td><td>LN-300301</td><td>15 July 1990</td></tr>
-<tr><td>Rekha, already paid</td><td>LN-300302</td><td>27 February 1986</td></tr>
-<tr><td>Manoj, overdue</td><td>LN-300303</td><td>9 September 1982</td></tr>
-</table>
-<h2>Things to try</h2>
-<p>Promise a payment date, ask for a payment link, switch to Hindi, or say “I never took this loan.”</p>
-</main>
-<bolna-widget agent-id="0b7e27d4-68a7-443e-8d6b-ccc4f01b63f3" public-key="pk_db3a1e0e570ab6e061cd4d3036145690" variant="pill"></bolna-widget>
+<header><div class="wrap">
+<div class="top"><strong>Srishiv Patro</strong><span>Mesa School of Business, Section B</span></div>
+<div class="hero">
+<div>
+<h1>Bajaj Finance EMI reminder voice agent</h1>
+<p>Asha is an AI agent who calls borrowers before their EMI is due. She checks who is speaking, takes a payment date or sends a payment link, in English or Hindi.</p>
+</div>
+<div class="call">
+<h2>Talk to Asha</h2>
+<p>Press the button and allow your microphone. Asha speaks first.</p>
+<bolna-widget agent-id="0b7e27d4-68a7-443e-8d6b-ccc4f01b63f3" public-key="pk_db3a1e0e570ab6e061cd4d3036145690" variant="card" heading="Call Asha" subheading="English or Hindi" color="#C2410C"></bolna-widget>
+</div>
+</div>
+</div></header>
+<main><div class="wrap">
+<h2>Choose who you are on the call</h2>
+<p class="lead">Asha will ask for a loan ID and date of birth. Use one of these borrowers.</p>
+<div class="grid">
+<div class="card"><h3>Sanjay</h3><p class="state">EMI due soon</p><dl><dt>Loan ID</dt><dd>LN-300301</dd><dt>Date of birth</dt><dd>15 July 1990</dd></dl><p class="say">Try saying: <b>“I will pay in full on 28 December.”</b></p></div>
+<div class="card"><h3>Rekha</h3><p class="state">EMI already paid</p><dl><dt>Loan ID</dt><dd>LN-300302</dd><dt>Date of birth</dt><dd>27 February 1986</dd></dl><p class="say">Give her details and hear how Asha responds.</p></div>
+<div class="card"><h3>Manoj</h3><p class="state">EMI overdue</p><dl><dt>Loan ID</dt><dd>LN-300303</dd><dt>Date of birth</dt><dd>9 September 1982</dd></dl><p class="say">Try saying: <b>“Can we speak in Hindi?”</b></p></div>
+</div>
+</div></main>
+<footer><div class="wrap">Student project by Srishiv Patro. Not an official Bajaj Finance page. The borrowers are fictional, so please don’t share real personal details. <a href="https://github.com/SrishivPatroMesa/bajaj-finance-emi-voice-agent">View the project on GitHub</a></div></footer>
 <script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-widget.min.js" async></script>
 </body>
 </html>
