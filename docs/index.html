@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMI reminder voice agent: student demo</title>
+<style>
+body{margin:0;background:#F7F5F0;color:#334155;font:18px/1.55 system-ui,Arial,sans-serif}
+main{max-width:680px;margin:0 auto;padding:48px 20px 140px}
+h1{color:#14213D;font-size:32px;line-height:1.2;margin:0 0 12px}
+h2{color:#14213D;font-size:21px;margin:32px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid #DDD6C8}
+.note{background:#FCE9DC;color:#5A2207;padding:14px 18px;border-radius:10px;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>EMI reminder voice agent</h1>
+<p class="note">Student case study for Mesa School. The borrowers and the loan system are mock data. Not affiliated with or endorsed by Bajaj Finance. Please do not give real personal details.</p>
+<h2>Make a call</h2>
+<p>Press the call button at the corner of this page and allow your microphone. The agent speaks first. English and Hindi both work.</p>
+<h2>Test borrowers</h2>
+<table>
+<tr><th>Borrower</th><th>Loan ID</th><th>Date of birth</th></tr>
+<tr><td>Sanjay, due</td><td>LN-300301</td><td>15 July 1990</td></tr>
+<tr><td>Rekha, already paid</td><td>LN-300302</td><td>27 February 1986</td></tr>
+<tr><td>Manoj, overdue</td><td>LN-300303</td><td>9 September 1982</td></tr>
+</table>
+<h2>Things to try</h2>
+<p>Promise a payment date, ask for a payment link, switch to Hindi, or say “I never took this loan.”</p>
+</main>
+<bolna-widget agent-id="0b7e27d4-68a7-443e-8d6b-ccc4f01b63f3" public-key="PASTE_WIDGET_KEY" variant="pill"></bolna-widget>
+<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-widget.min.js" async></script>
+</body>
+</html>
