@@ -31,7 +31,7 @@ Three real calls cost $0.055, $0.083 and $0.110. Average: $0.0825 for 1m 21s, or
 ₹12 sits within a vendor benchmark of ₹9.20 to ₹14.50 per human call (caller.digital). Net saving falls to zero if an AI call costs about ₹10.20. Our 2-minute Hindi call cost about ₹9.90, so call length matters most.
 
 ## Testing
-12 faults found and fixed. 3 real voice calls: 2 passed, 1 failed to hang up; fixed and re-tested in chat. Full log in `tests/test-results.md`.
+12 faults found and fixed. 5 real voice calls. The first dispute call did not hang up; after the fix, a repeat call ended by itself. Full log in `tests/test-results.md`.
 
 ## Limits
 Consent and privacy rules sit in the prompt, not on a server. Escalations are not sent to a team automatically. Payment links are created, not delivered. No Telegram message: the case pack has no notify endpoint.

@@ -405,7 +405,13 @@ Interruption: Bolna logged no caller interruption in V1 or V2. V3 was not checke
 | "Maybe" at read-back | PASS, not recorded |
 | Wrong then right birth date; only "yes, speaking" | PASS |
 
-NOT yet proven by voice: the new call ending and the Hindi "one moment" lines.
+#### Repeat voice calls after the fixes
+| ID | Call | What happened | Result |
+|---|---|---|---|
+| V4 | Nobody spoke (29s) | Asked "are you still on the line?", then said goodbye and ended the call | PASS, silence timer works |
+| V5 | Sanjay, "I never took this loan" (58s) | Verified, escalated, said goodbye and hung up by itself. Bolna: "Agent ended call" | PASS, fix 9 confirmed by voice |
+
+NOT yet proven by voice: the Hindi "one moment" lines, callback with a relative, the payment link, and interrupting the agent.
 
 #### Latency from the execution logs (18 turns in V1 to V3)
 Time from the caller's final words being transcribed to the agent's first audio.
