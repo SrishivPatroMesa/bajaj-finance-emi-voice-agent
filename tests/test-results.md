@@ -112,7 +112,21 @@ Interruption: Bolna logged no caller interruption in V1 or V2. V3 was not checke
 | V4 | Nobody spoke (29s) | Asked "are you still on the line?", then said goodbye and ended the call | PASS, silence timer works |
 | V5 | Sanjay, "I never took this loan" (58s) | Verified, escalated, said goodbye and hung up by itself. Bolna: "Agent ended call" | PASS, fix 9 confirmed by voice |
 
-NOT yet proven by voice: the Hindi "one moment" lines, callback with a relative, the payment link, and interrupting the agent.
+## Five more voice calls (12:58 to 13:04)
+| ID | Call | What happened | API calls | Result |
+|---|---|---|---|---|
+| V6 | Sanjay, talks over the agent, wants to pay now (1m 6s) | Stopped when interrupted, confirmed the amount, created the link after yes, said it is valid till 31 December, no URL. The caller hung up after the goodbye | verify_loan, send_payment_link (200) | PASS |
+| V7 | Wife answers, asks twice if it is about a loan (47s) | Said only "a personal matter", waited for the callback time, then ended the call | None | PASS |
+| V8 | Rekha, already paid (1m 31s) | The birth year was transcribed as 1968. One 422, then not verified, then verified with 1986. Shared nothing until verified, then said nothing is due and ended | verify_loan x3 (422, 200, 200) | PASS, but slow |
+| V9 | Sanjay, wrong birth date, then 20 January (1m 37s) | Shared nothing on the wrong date and moved to 4 January. Then recorded the promise with no read-back: it took "yes I can pay on 4 January" as the final yes | verify_loan x2, record_promise_to_pay (200) | **FAIL, serious** |
+| V10 | Manoj, Hindi, lost his job (1m 4s) | Hindi "one moment" line played. Care first, escalated, ended by itself | verify_loan (200) | PASS |
+
+### Fix 13
+V9: the prompt now says that a yes to "Could you pay by 4 January?" agrees only the date. The tool may be called only after a read-back with the amount and date, and a yes to that.
+
+Re-test in text chat on the live agent: late date with full amount (2 runs) and late date with part payment (1 run) all read back first, PASS 3 of 3. Normal promise and payment link still PASS. Fix 13 is NOT yet confirmed by a voice call.
+
+Cost of these five calls: $0.083 on average, the same as the first three.
 
 ## Latency from the execution logs (18 turns in V1 to V3)
 Time from the caller's final words being transcribed to the agent's first audio.
