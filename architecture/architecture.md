@@ -30,7 +30,7 @@ flowchart TD
 ```
 
 ## Why these choices
-- **Bolna**: phone, speech, tools and transfer in one place, so no server to run.
+- **Bolna**: phone, speech and tools in one place, so no server to run.
 - **gpt-5.4-mini**: Bolna's documentation recommends it for both English and Hindi.
 - **Verification by API**: the model never judges whether a birth date is right.
 - **No live transfer**: removed after the examiner's clarification. The agent explains the escalation and ends the call.
