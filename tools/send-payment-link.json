@@ -1,0 +1,33 @@
+{
+  "name": "send_payment_link",
+  "description": "Use this when a verified borrower wants to pay now or wants a link. Confirm the amount first. Do not call it if the EMI status is paid.",
+  "pre_call_message": "Sure. I am creating your payment link now.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "loan_id": {
+        "type": "string",
+        "description": "The loan ID that verify_loan confirmed in this call."
+      },
+      "amount": {
+        "type": "string",
+        "description": "Amount in rupees for the link, digits only, exactly as the borrower confirmed."
+      }
+    },
+    "required": [
+      "loan_id",
+      "amount"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "loan_id": "%(loan_id)s",
+      "amount": "%(amount)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/bank/payment-links",
+    "api_token": "Bearer ${MESA_CLASS_KEY}",
+    "headers": {}
+  }
+}
